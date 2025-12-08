@@ -1,14 +1,19 @@
-# STT (Speech-To-Text) placeholder.
-# Right now it just simulates recognition.
-# Later we can hook Android's SpeechRecognizer or VOSK.
+# Real Android Speech-to-Text using Plyer
+# Works on Android with Google Speech service
 
+from plyer import speech
 import threading
-import time
 
 class STT:
     def start(self, callback):
-        """Simulate listening: after 1s, return fake text."""
-        def worker():
-            time.sleep(1.0)
-            callback("this is simulated voice input from the mic")
-        threading.Thread(target=worker, daemon=True).start()
+        def listen():
+            try:
+                result = speech.recognize(timeout=5)
+                if result:
+                    callback(result)
+                else:
+                    callback("I didn't hear anything.")
+            except Exception as e:
+                callback(f"Speech error: {e}")
+
+        threading.Thread(target=listen, daemon=True).start()
